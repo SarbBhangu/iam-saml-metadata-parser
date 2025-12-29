@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EntityDescriptor
+  xmlns="urn:oasis:names:tc:SAML:2.0:metadata"
+  xmlns:ds="http://www.w3.org/2000/09/xmldsig#"
+  entityID="https://idp.example.com/metadata">
+
+  <IDPSSODescriptor protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol">
+
+    <KeyDescriptor use="signing">
+      <ds:KeyInfo>
+        <ds:X509Data>
+          <ds:X509Certificate>
+MIIDdzCCAl+gAwIBAgIEbG9fakeCERTfakeCERTfakeCERTfakeCERTfakeCERTfakeCERT
+fakeCERTfakeCERTfakeCERTfakeCERTfakeCERTfakeCERTfakeCERTfakeCERTfakeCERT
+          </ds:X509Certificate>
+        </ds:X509Data>
+      </ds:KeyInfo>
+    </KeyDescriptor>
+
+    <SingleSignOnService
+      Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect"
+      Location="https://idp.example.com/sso/redirect" />
+
+    <SingleSignOnService
+      Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST"
+      Location="https://idp.example.com/sso/post" />
+
+  </IDPSSODescriptor>
+</EntityDescriptor>
