@@ -27,3 +27,23 @@ fakeCERTfakeCERTfakeCERTfakeCERTfakeCERTfakeCERTfakeCERTfakeCERTfakeCERT
 
   </IDPSSODescriptor>
 </EntityDescriptor>
+
+<!--
+IAM Notes (Learning Reference)
+
+1. Who are you?
+   → entityID
+
+2. Are you an IdP or SP?
+   → IDPSSODescriptor (IdP)
+   → SPSSODescriptor (SP)
+
+3. How do users log in?
+   → SingleSignOnService
+
+4. How do I trust you?
+   → X509Certificate
+
+5. What protocol is used?
+   → SAML 2.0
+-->
