@@ -25,6 +25,15 @@ try {
     });
   }
 
+  if (result.acsServices && result.acsServices.length > 0) {
+  console.log("\nACS Services:");
+  result.acsServices.forEach((service, index) => {
+    console.log(
+      `  ${index + 1}. ${service.binding} -> ${service.location} (index=${service.index}, default=${service.isDefault})`
+    );
+  });
+}
+
   // Certificates can be very long. We show count + a short preview.
   console.log("\nCertificates found:", result.certificates.length);
 

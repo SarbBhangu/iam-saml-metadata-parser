@@ -54,6 +54,27 @@ function parseBasicMetadata(xmlString) {
     }));
   }
 
+  // ------------- ACS Services (SP) -------------
+// ACS = where the IdP sends the SAML response after login.
+// We ONLY extract these when role is SP.
+let acsServices = [];
+
+if (role === "SP") {
+  const spDescriptor = entityDescriptor.SPSSODescriptor;
+
+  // From the XML, this looks like:
+  // <AssertionConsumerService Binding="..." Location="..." index="0" isDefault="true" />
+  const services = toArray(spDescriptor.AssertionConsumerService);
+
+  acsServices = services.map((service) => ({
+    binding: service["@_Binding"] || null,
+    location: service["@_Location"] || null,
+    index: service["@_index"] || null,
+    isDefault: service["@_isDefault"] || null,
+  }));
+}
+
+
   // ------------- Certificates (IdP or SP) -------------
   // Metadata can include one or more certificates.
   // The path usually looks like:
@@ -84,7 +105,8 @@ function parseBasicMetadata(xmlString) {
   // Combine and remove duplicates (some metadata repeats the same cert)
   const certificates = Array.from(new Set([...idpCerts, ...spCerts]));
 
-  return { entityID, role, ssoServices, certificates };
+  return { entityID, role, ssoServices, acsServices, certificates };
+
 }
 
 module.exports = { parseBasicMetadata };
