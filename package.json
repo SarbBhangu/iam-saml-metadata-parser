@@ -3,9 +3,11 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
+ "scripts": {
+  "parse": "node src/index.js",
+  "parse:idp": "node src/index.js --file metadata/sample-idp-metadata.xml",
+  "parse:sp": "node src/index.js --file metadata/sample-sp-metadata.xml"
+},
   "keywords": [],
   "author": "",
   "license": "ISC",
