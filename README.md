@@ -52,14 +52,18 @@ saml-metadata-parser/
 
 - npm install
 
-## Usage
+## Usage (bash)
 
-Parse the default file (IdP sample)
+### Parse the default file (IdP sample)
 - node src/index.js
 
-Parse a specific file using --file
+### Parse a specific file using --file
 - node src/index.js --file metadata/sample-idp-metadata.xml
 - node src/index.js --file metadata/sample-sp-metadata.xml
+
+### Optional: run via npm scripts
+- npm run parse:idp
+- npm run parse:sp
 
 ## Example Terminal Output
 
