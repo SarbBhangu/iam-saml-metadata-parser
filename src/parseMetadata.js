@@ -26,6 +26,14 @@ function parseBasicMetadata(xmlString) {
   // In SAML metadata, the top/root tag is usually <EntityDescriptor>
   const entityDescriptor = parsedXml.EntityDescriptor;
 
+  // Helper: make sure a value is always treated like an array
+  // Sometimes XML gives one item, sometimes many.
+function toArray(value) {
+  if (!value) return [];
+  return Array.isArray(value) ? value : [value];
+}
+
+
   // If EntityDescriptor is missing, the file is probably not SAML metadata
   if (!entityDescriptor) {
     throw new Error("Not valid SAML metadata: missing EntityDescriptor");
@@ -44,8 +52,33 @@ function parseBasicMetadata(xmlString) {
   if (hasIdpDescriptor) role = "IdP";
   else if (hasSpDescriptor) role = "SP";
 
-  // Return a simple object for now
-  return { entityID, role };
+  function toArray(value) {
+    if (!value) return [];
+    return Array.isArray(value) ? value : [value];
+  }
+
+  // SSO Services (IdP login endpoints)
+  // We ONLY extract these when role is IdP.
+  let ssoServices = [];
+
+  if (role === "IdP") {
+    const idpDescriptor = entityDescriptor.IDPSSODescriptor;
+
+    // From the XML, this looks like:
+    // <SingleSignOnService Binding="..." Location="..." />
+    const services = toArray(idpDescriptor.SingleSignOnService);
+
+    ssoServices = services.map((service) => ({
+      // Binding tells us the method (Redirect vs POST)
+      binding: service["@_Binding"] || null,
+      // Location is the URL used for login
+      location: service["@_Location"] || null,
+    }));
+  }
+
+  // Return everything we know so far
+  return { entityID, role, ssoServices };
+
 }
 
 module.exports = { parseBasicMetadata };

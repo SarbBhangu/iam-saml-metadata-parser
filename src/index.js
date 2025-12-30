@@ -22,7 +22,17 @@ try {
   // 3) Print what we found
   console.log("Role:     ", result.role);
   console.log("EntityID: ", result.entityID);
+  
+  // 4) Print SSO Services if any exist
+  // (SSO services appear for IdP metadata)
+  if (result.ssoServices && result.ssoServices.length > 0) {
+    console.log("\nSSO Services:");
+    result.ssoServices.forEach((service, index) => {
+      console.log(`  ${index + 1}. ${service.binding} -> ${service.location}`);
+    });
+  }
 } catch (error) {
+  
   // Friendly error output (file missing, invalid XML, etc.)
   console.error("Error:", error.message);
   process.exit(1);
