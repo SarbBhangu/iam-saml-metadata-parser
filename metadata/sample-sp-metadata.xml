@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EntityDescriptor
+  xmlns="urn:oasis:names:tc:SAML:2.0:metadata"
+  xmlns:ds="http://www.w3.org/2000/09/xmldsig#"
+  entityID="https://sp.example.com/metadata">
+
+  <SPSSODescriptor
+    protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol"
+    AuthnRequestsSigned="false"
+    WantAssertionsSigned="true">
+
+    <KeyDescriptor use="signing">
+      <ds:KeyInfo>
+        <ds:X509Data>
+          <ds:X509Certificate>
+MIIDdzCCAl+gAwIBAgIEbG9fakeCERTfakeCERTfakeCERTfakeCERTfakeCERTfakeCERT
+fakeCERTfakeCERTfakeCERTfakeCERTfakeCERTfakeCERTfakeCERTfakeCERTfakeCERT
+          </ds:X509Certificate>
+        </ds:X509Data>
+      </ds:KeyInfo>
+    </KeyDescriptor>
+
+    <!-- ACS = where the IdP sends the SAML response (assertion) after login -->
+    <AssertionConsumerService
+      Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST"
+      Location="https://sp.example.com/saml/acs"
+      index="0"
+      isDefault="true" />
+
+    <AssertionConsumerService
+      Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect"
+      Location="https://sp.example.com/saml/acs/redirect"
+      index="1" />
+
+  </SPSSODescriptor>
+</EntityDescriptor>
+
+<!--
+IAM Notes (SP Metadata)
+
+1) Role = SP
+   → SPSSODescriptor exists (instead of IDPSSODescriptor)
+
+2) entityID
+   → Unique ID for the Service Provider
+
+3) ACS (Assertion Consumer Service)
+   → Where the IdP POSTS/redirects the SAML response after login
+   → Extract: Binding + Location (+ index/isDefault)
+
+4) Certificate (X509Certificate)
+   → Used to verify signing/encryption depending on setup
+-->
