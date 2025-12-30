@@ -1,44 +1,52 @@
-// We use fast-xml-parser to convert XML text into a normal JavaScript object.
-// That process is called "parsing".
+// This file contains the code that "parses" SAML metadata.
+// Parse = turn XML text into a JavaScript object we can read.
+
 const { XMLParser } = require("fast-xml-parser");
 
 /**
- * parseEntityId
- * Goal: Extract ONLY the entityID from SAML metadata.
- *
- * Why start small?
- * - If this works, it proves our XML parsing settings are correct.
- * - Then we can safely add more fields (SSO URLs, cert, role detection).
+ * parseBasicMetadata(xmlString)
+ * Goal (for now):
+ * 1) Get entityID
+ * 2) Detect if the metadata is for an IdP or an SP
  */
-function parseEntityId(xmlString) {
-  // XMLParser settings:
-  // - ignoreAttributes: false  -> keep XML attributes (like entityID="...")
-  // - attributeNamePrefix: "@_" -> attributes show up as "@_entityID"
-  // - removeNSPrefix: true     -> removes namespace prefixes (ds:, md:) to keep keys simple
-  // - trimValues: true         -> removes extra spaces/newlines in values
+function parseBasicMetadata(xmlString) {
+  // IMPORTANT SETTINGS:
+  // ignoreAttributes: false -> we NEED attributes like entityID="..."
+  // attributeNamePrefix: "@_" -> attributes become keys like "@_entityID"
   const parser = new XMLParser({
     ignoreAttributes: false,
     attributeNamePrefix: "@_",
-    removeNSPrefix: true,
+    removeNSPrefix: true, // makes tag names simpler (removes ds: / md:)
     trimValues: true,
   });
 
-  // Parse XML string -> JS object
-  const data = parser.parse(xmlString);
+  // Turn XML string into a JavaScript object
+  const parsedXml = parser.parse(xmlString);
 
-  // SAML metadata usually starts with EntityDescriptor as the root element.
-  // If it's missing, it's probably not SAML metadata (or the XML is different/invalid).
-  const entity = data?.EntityDescriptor;
-  if (!entity) {
+  // In SAML metadata, the top/root tag is usually <EntityDescriptor>
+  const entityDescriptor = parsedXml.EntityDescriptor;
+
+  // If EntityDescriptor is missing, the file is probably not SAML metadata
+  if (!entityDescriptor) {
     throw new Error("Not valid SAML metadata: missing EntityDescriptor");
   }
 
-  // entityID is an XML attribute on <EntityDescriptor ... entityID="...">
-  // Because of attributeNamePrefix "@_", it becomes: entity["@_entityID"]
-  const entityID = entity?.["@_entityID"] || null;
+  // entityID is an attribute on <EntityDescriptor ... entityID="...">
+  const entityID = entityDescriptor["@_entityID"] || null;
 
-  // Return a small, clean object for now.
-  return { entityID };
+  // Role detection:
+  // If <IDPSSODescriptor> exists -> it's an IdP
+  // If <SPSSODescriptor> exists  -> it's an SP
+  const hasIdpDescriptor = Boolean(entityDescriptor.IDPSSODescriptor);
+  const hasSpDescriptor = Boolean(entityDescriptor.SPSSODescriptor);
+
+  let role = "Unknown";
+  if (hasIdpDescriptor) role = "IdP";
+  else if (hasSpDescriptor) role = "SP";
+
+  // Return a simple object for now
+  return { entityID, role };
 }
 
-module.exports = { parseEntityId };
+module.exports = { parseBasicMetadata };
+
